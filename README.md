@@ -45,6 +45,7 @@ Sorted by name. The Platforms column lists where each browser runs or is announc
 | Flux | Chromium (fork) | macOS | MPL-2.0 | [flux-browser.com](https://flux-browser.com/) | [steeven-th/flux](https://github.com/steeven-th/flux) |
 | Halo | Chromium (fork) | macOS | Closed | [oxyism.com](https://oxyism.com/) | — |
 | Helium | Chromium (fork) | Windows, macOS, Linux | GPL-3.0 | [helium.computer](https://helium.computer/) | [imputnet/helium](https://github.com/imputnet/helium) |
+| Hilal Browser | Firefox ESR (Gecko) | Windows, macOS (Apple silicon), Linux, Android | MPL-2.0 | [hilal-browser.vercel.app](https://hilal-browser.vercel.app/) | [VastSea0/hilal-browser](https://github.com/VastSea0/hilal-browser) |
 | ilo | Chromium (fork) | Windows, macOS, Linux | GPL-3.0-or-later | [ilobrowser.com](https://ilobrowser.com/) | [MartinPTielemans/ilo](https://github.com/MartinPTielemans/ilo) |
 | Lilo | WebKit | macOS | MIT | [getlilo.app](https://getlilo.app/) | [Alexays/Lilo](https://github.com/Alexays/Lilo) |
 | Magnetite | Chromium (CEF) | Windows, macOS, Linux | EUPL-1.2 | [magnetitebrowser.org](https://magnetitebrowser.org/) | [magnetite-browser/magnetite](https://github.com/magnetite-browser/magnetite) |
