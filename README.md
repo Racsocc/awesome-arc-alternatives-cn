@@ -29,6 +29,7 @@ Sorted by name. The Platforms column lists where each browser runs or is announc
 | Arcium | Chromium (fork) | macOS | GPL-3.0 | — | [dr-baker/Arcium-macOS](https://github.com/dr-baker/Arcium-macOS) |
 | Ardia | Chromium + WebKit | macOS | GPL-3.0 | [ardia.dev](https://ardia.dev/) | [ardia-browser/ardia](https://github.com/ardia-browser/ardia) |
 | Argus | WebKit (unconfirmed) | — | Closed | [argusbrowser.io](https://argusbrowser.io/) | — |
+| Arko | Chromium (Electron) | macOS, Windows, Linux | Apache-2.0 + Commons Clause | [mistbreak.github.io/arko](https://mistbreak.github.io/arko/) | [MistBreak/arko](https://github.com/MistBreak/arko) |
 | Arx | Chromium (fork) | macOS | GPL-3.0 | [arxbrowser.net](https://arxbrowser.net/) | [capturecontext/arx-browser](https://github.com/capturecontext/arx-browser) |
 | Aside | Chromium (fork) | Windows, macOS | Closed | [aside.com](https://aside.com/) | — |
 | Bay | Chromium (CEF) + WebKit | macOS | Apache-2.0 | [baybrowser.in](https://baybrowser.in/) | [krishkalaria12/bay](https://github.com/krishkalaria12/bay) |
