@@ -1,17 +1,13 @@
-// The browser list lives in README.md. Vite bundles the file into the page at build
-// time, so to add or change a browser, edit README.md only.
+// The browser and extension lists live in README.md. Vite bundles the file into the page
+// at build time, so to add or change an entry, edit README.md only.
 import readme from "../../README.md?raw"
 
 export type Family = "Chromium" | "WebKit" | "Gecko" | "Mixed" | "Other"
 export type OS = "Windows" | "macOS" | "Linux" | "iOS" | "Android"
+export type ExtensionBrowser = "Chrome" | "Firefox" | "Edge" | "Safari"
 
-export interface Browser {
-  name: string
-  site: string
-  engine: string
-  families: Family[] // a mixed-engine browser is listed under Mixed and each of its engines
-  platforms: OS[] // one browser can run on several operating systems
-  license: string
+// Filled in from GitHub, so only entries with a GitHub repo have them.
+interface RepoStats {
   repo: string
   open: boolean
   date: string
@@ -20,8 +16,25 @@ export interface Browser {
   contributors: number | null // GitHub accounts with commits, bots excluded
 }
 
+export interface Browser extends RepoStats {
+  name: string
+  site: string
+  engine: string
+  families: Family[] // a mixed-engine browser is listed under Mixed and each of its engines
+  platforms: OS[] // one browser can run on several operating systems
+  license: string
+}
+
+export interface Extension extends RepoStats {
+  name: string
+  site: string
+  browsers: ExtensionBrowser[] // one extension can be installed in several browsers
+  license: string
+}
+
 export const ENGINES: Family[] = ["Chromium", "WebKit", "Gecko", "Mixed", "Other"]
 export const OSES: OS[] = ["macOS", "Windows", "Linux", "iOS", "Android"] // display order
+export const EXTENSION_BROWSERS: ExtensionBrowser[] = ["Chrome", "Firefox", "Edge", "Safari"] // display order
 
 const DAY = 86_400_000
 export const NOW = Date.now()
@@ -41,49 +54,74 @@ function familiesOf(engine: string): Family[] {
   return ["Other"]
 }
 
-function platformsOf(cell: string, browser: string): OS[] {
-  const found = new Set<OS>()
+// A comma-separated cell, kept in display order. Unknown values are dropped with a warning.
+function listOf<T extends string>(cell: string, known: T[], row: string, what: string): T[] {
+  const found = new Set<T>()
   for (const part of cell.split(",").map((p) => p.trim()).filter((p) => p && p !== "—")) {
-    if (OSES.includes(part as OS)) found.add(part as OS)
-    else console.warn(`${browser}: unknown platform "${part}" in README`)
+    if (known.includes(part as T)) found.add(part as T)
+    else console.warn(`${row}: unknown ${what} "${part}" in README`)
   }
-  return OSES.filter((os) => found.has(os))
+  return known.filter((k) => found.has(k))
 }
 
-export function parse(md: string): Browser[] {
-  const block = md.split("<!-- list:start -->")[1].split("<!-- list:end -->")[0]
+// One README table between <!-- name:start --> and <!-- name:end -->. Columns are found
+// by header name, so a reordered or missing column fails loudly.
+function table(md: string, name: string, columns: string[]) {
+  const block = md.split(`<!-- ${name}:start -->`)[1].split(`<!-- ${name}:end -->`)[0]
   const cells = (line: string) => line.trim().replace(/^\||\|$/g, "").split("|").map((s) => s.trim())
   const [header, , ...lines] = block.split("\n").filter((l) => l.trim().startsWith("|"))
-  // Find columns by header name, so a reordered or missing column fails loudly.
   const names = cells(header)
-  const col = (name: string) => {
-    const i = names.indexOf(name)
-    if (i < 0) throw new Error(`README table has no "${name}" column`)
+  const index = columns.map((column) => {
+    const i = names.indexOf(column)
+    if (i < 0) throw new Error(`README ${name} table has no "${column}" column`)
     return i
-  }
-  const [iName, iEngine, iPlatforms, iLicense, iSite, iRepo] = ["Browser", "Engine", "Platforms", "License", "Website", "GitHub"].map(col)
-
+  })
   return lines.map((line) => {
     const c = cells(line)
-    const repo = parseLink(c[iRepo] || "").url
-    return {
-      name: c[iName],
-      engine: c[iEngine],
-      families: familiesOf(c[iEngine]),
-      platforms: platformsOf(c[iPlatforms] || "", c[iName]),
-      license: c[iLicense] || "Unknown",
-      site: parseLink(c[iSite] || "").url,
-      repo,
-      open: /^https:\/\/github\.com\//.test(repo), // open source = has a GitHub repo link
-      date: "", // filled in live from GitHub
-      created: "", // filled in live from GitHub
-      stars: null, // filled in live from GitHub
-      contributors: null, // filled in from github.json
-    }
+    return index.map((i) => c[i] || "")
   })
 }
 
-export const BROWSERS = parse(readme)
+function repoStats(repoCell: string): RepoStats {
+  const repo = parseLink(repoCell).url
+  return {
+    repo,
+    open: /^https:\/\/github\.com\//.test(repo), // open source = has a GitHub repo link
+    date: "", // filled in live from GitHub
+    created: "", // filled in live from GitHub
+    stars: null, // filled in live from GitHub
+    contributors: null, // filled in from github.json
+  }
+}
+
+export function parseBrowsers(md: string): Browser[] {
+  return table(md, "list", ["Browser", "Engine", "Platforms", "License", "Website", "GitHub"]).map(
+    ([name, engine, platforms, license, site, repo]) => ({
+      name,
+      engine,
+      families: familiesOf(engine),
+      platforms: listOf(platforms, OSES, name, "platform"),
+      license: license || "Unknown",
+      site: parseLink(site).url,
+      ...repoStats(repo),
+    }),
+  )
+}
+
+export function parseExtensions(md: string): Extension[] {
+  return table(md, "extensions", ["Extension", "Browser", "License", "Website", "GitHub"]).map(
+    ([name, browsers, license, site, repo]) => ({
+      name,
+      browsers: listOf(browsers, EXTENSION_BROWSERS, name, "browser"),
+      license: license || "Unknown",
+      site: parseLink(site).url,
+      ...repoStats(repo),
+    }),
+  )
+}
+
+export const BROWSERS = parseBrowsers(readme)
+export const EXTENSIONS = parseExtensions(readme)
 
 export function daysSince(date: string) {
   return Math.floor((NOW - new Date(date + "T00:00").getTime()) / DAY)
@@ -114,7 +152,7 @@ export function daysUntil(date: Date) {
 // A repo missing from that file (a failed build fetch, or `pnpm dev` before the
 // first build) is fetched live, one request per repo and without contributors, and cached for 6 hours to
 // stay under GitHub's anonymous rate limit of 60 requests per hour.
-// Browsers without a public GitHub repo have no dates.
+// Entries without a public GitHub repo have no dates.
 type Repo = { p: string; c: string; s: number; n?: number } // n: contributors, build only
 type Cache = { t: number; d: Record<string, Repo> }
 const KEY = "gh-repos-v3"
@@ -129,8 +167,10 @@ async function built(): Promise<Record<string, Repo>> {
   }
 }
 
-export async function freshen(rows: Browser[]): Promise<Browser[]> {
-  const baked = await built()
+let bakedOnce: Promise<Record<string, Repo>> | undefined
+
+export async function freshen<T extends RepoStats>(rows: T[]): Promise<T[]> {
+  const baked = await (bakedOnce ??= built())
   let cache: Cache = { t: NOW, d: {} }
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null") as Cache | null

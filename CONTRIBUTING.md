@@ -1,6 +1,6 @@
 # Contributing
 
-The whole list is one table in [README.md](README.md), between the `<!-- list:start -->` and `<!-- list:end -->` markers. The web page is built from that table, so there is nothing else to update.
+The list is two tables in [README.md](README.md): browsers between the `<!-- list:start -->` and `<!-- list:end -->` markers, extensions between `<!-- extensions:start -->` and `<!-- extensions:end -->`. The web page is built from those tables, so there is nothing else to update.
 
 ## Add a browser
 
@@ -19,9 +19,23 @@ Add one row, in alphabetical order:
 
 Write `—` in any cell with no data. Keep all six `|` separators in every row.
 
+## Add an extension
+
+For people who stay on their current browser and want Arc habits there. Add one row to the Extensions table, in alphabetical order:
+
+```md
+| Name | Chrome, Firefox | License | [example.com](https://example.com) | [owner/repo](https://github.com/owner/repo) |
+```
+
+- **Extension:** the plain name, no link.
+- **Browser:** where the extension can be installed, comma-separated: `Chrome`, `Firefox`, `Edge` or `Safari`, in any order; the page sorts them.
+- **License, Website, GitHub:** same rules as for browsers.
+
+Keep all five `|` separators in every row.
+
 ## What belongs here
 
-- The browser is Arc-like: vertical tabs or a sidebar, spaces or workspaces, a command bar, or a similar calm, tab-centric design.
+- The browser or extension is Arc-like: vertical tabs or a sidebar, spaces or workspaces, a command bar, or a similar calm, tab-centric design.
 - It is publicly available or has a public beta, waitlist or TestFlight.
 - No affiliate or referral links.
 
@@ -31,4 +45,4 @@ Submitting your own project is welcome. Please disclose that in the pull request
 
 Fixing licenses and dead links are contributions too. Dates and stars are not in the table: for open source projects on GitHub, the page reads the latest push date and star count live. Browsers without a public GitHub repo show no date.
 
-One browser per pull request, please.
+One browser or extension per pull request, please.

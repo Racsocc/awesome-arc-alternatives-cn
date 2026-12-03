@@ -1,5 +1,5 @@
 // Fetches stars, the latest push date, the creation date and the contributor count for
-// every GitHub repo in the README table, and writes them to public/github.json. The page
+// every GitHub repo in the README tables, and writes them to public/github.json. The page
 // reads that file, so visitors make no GitHub API calls and never hit the anonymous rate
 // limit.
 //
@@ -12,7 +12,9 @@
 import {mkdir, readFile, writeFile} from "node:fs/promises"
 
 const readme = await readFile(new URL("../README.md", import.meta.url), "utf8")
-const block = readme.split("<!-- list:start -->")[1].split("<!-- list:end -->")[0]
+const block = ["list", "extensions"]
+  .map((name) => readme.split(`<!-- ${name}:start -->`)[1].split(`<!-- ${name}:end -->`)[0])
+  .join("\n")
 // Same slug rule as src/lib/browsers.ts, so the keys match.
 const all = [...new Set([...block.matchAll(/\]\(https:\/\/github\.com\/([^/]+\/[^/#?)]+)\)/g)].map((m) => m[1]))]
 const only = process.argv.slice(2)

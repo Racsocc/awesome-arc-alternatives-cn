@@ -15,6 +15,7 @@ A curated list of browsers that carry on the ideas of [Arc](https://arc.net): ve
 ## Contents
 
 - [Browsers](#browsers)
+- [Extensions](#extensions)
 
 ## Browsers
 
@@ -86,6 +87,18 @@ Sorted by name. The Platforms column lists where each browser runs or is announc
 
 Missing a browser, or something out of date? [Edit this table](CONTRIBUTING.md).
 
+## Extensions
+
+Not ready to switch browsers? These extensions bring Arc habits, like spaces, favorites and a command bar, to the browser you already use. Sorted by name. The Browser column lists where each extension can be installed.
+
+<!-- extensions:start -->
+| Extension | Browser | License | Website | GitHub |
+| --- | --- | --- | --- | --- |
+| arc-next | Chrome | MIT | [talkwithkeyboard.github.io/arc-next](https://talkwithkeyboard.github.io/arc-next/) | [TalkWIthKeyboard/arc-next](https://github.com/TalkWIthKeyboard/arc-next) |
+<!-- extensions:end -->
+
+Missing an extension? [Add it](CONTRIBUTING.md#add-an-extension).
+
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). The whole list is the table above: one row per browser, and the web page is built from it.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). The whole list is the two tables above: one row per browser or extension, and the web page is built from them.

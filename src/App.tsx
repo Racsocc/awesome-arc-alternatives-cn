@@ -8,6 +8,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   BROWSERS,
   ENGINES,
+  EXTENSIONS,
+  EXTENSION_BROWSERS,
   NOW,
   OSES,
   REPO_URL,
@@ -17,14 +19,20 @@ import {
   freshen,
   short,
   type Browser,
+  type Extension,
+  type ExtensionBrowser,
   type Family,
   type OS,
 } from "@/lib/browsers"
 import logo from "@/assets/logo.png"
 import { cn } from "@/lib/utils"
 
+type Dir = "asc" | "desc"
+type Column<K extends string> = { key: K; label: string; first: Dir }
+type Sort<K extends string> = { key: K; dir: Dir }
+
 type SortKey = "name" | "engine" | "license" | "stars" | "contributors" | "date" | "created"
-const COLUMNS: { key: SortKey; label: string; first: "asc" | "desc" }[] = [
+const COLUMNS: Column<SortKey>[] = [
   { key: "name", label: "Browser", first: "asc" },
   { key: "engine", label: "Engine", first: "asc" },
   { key: "license", label: "License", first: "asc" },
@@ -39,6 +47,28 @@ const COLUMNS: { key: SortKey; label: string; first: "asc" | "desc" }[] = [
 const ROW =
   "grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 px-1 py-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_76px_116px_minmax(0,0.9fr)_minmax(0,0.9fr)_168px] md:grid-rows-[auto_auto] md:gap-x-4 md:gap-y-0 md:px-2 md:py-3.5"
 
+type ExtensionSortKey = "name" | "browser" | "license" | "stars" | "contributors" | "date" | "created"
+const EXTENSION_COLUMNS: Column<ExtensionSortKey>[] = [
+  { key: "name", label: "Extension", first: "asc" },
+  { key: "browser", label: "Browser", first: "asc" },
+  { key: "license", label: "License", first: "asc" },
+  { key: "stars", label: "Stars", first: "desc" },
+  { key: "contributors", label: "Contributors", first: "desc" },
+  { key: "created", label: "Created", first: "desc" },
+  { key: "date", label: "Updated", first: "desc" },
+]
+
+// Same columns as ROW, one line per row on desktop. Phones: name and date, then the
+// details, then the links.
+const EXTENSION_ROW =
+  "grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 px-1 py-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_76px_116px_minmax(0,0.9fr)_minmax(0,0.9fr)_168px] md:gap-x-4 md:gap-y-0 md:px-2 md:py-3.5"
+
+type ListKind = "browsers" | "extensions"
+const LISTS: { value: ListKind; label: string }[] = [
+  { value: "browsers", label: "Browsers" },
+  { value: "extensions", label: "Extensions" },
+]
+
 const ARC_END = new Date(2026, 11, 22)
 const TIMELINE = [
   { date: "2026-10-22", label: "Oct 22", text: "No new Arc accounts" },
@@ -47,23 +77,30 @@ const TIMELINE = [
 ]
 
 export default function App() {
-  const [rows, setRows] = useState<Browser[]>(BROWSERS)
+  const [browsers, setBrowsers] = useState<Browser[]>(BROWSERS)
+  const [extensions, setExtensions] = useState<Extension[]>(EXTENSIONS)
   const [loaded, setLoaded] = useState(false) // GitHub stars and dates are in
   useEffect(() => {
-    freshen(BROWSERS).then((next) => {
-      setRows(next)
-      setLoaded(true)
-    })
+    // One after the other: both write the same GitHub cache in localStorage.
+    freshen(BROWSERS)
+      .then((nextBrowsers) => {
+        setBrowsers(nextBrowsers)
+        return freshen(EXTENSIONS)
+      })
+      .then((nextExtensions) => {
+        setExtensions(nextExtensions)
+        setLoaded(true)
+      })
   }, [])
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 md:px-8">
       <Header />
-      <Hero rows={rows} loaded={loaded} />
-      <BrowserList rows={rows} loaded={loaded} />
+      <Hero rows={browsers} loaded={loaded} extensions={extensions.length} />
+      <Lists browsers={browsers} extensions={extensions} loaded={loaded} />
       <footer className="flex flex-wrap justify-between gap-x-6 gap-y-2 border-t pt-8 pb-12 text-[13px] text-muted-foreground">
         <span>
-          Missing a browser or something out of date?{" "}
+          Missing a browser or extension, or something out of date?{" "}
           <a className="text-foreground underline underline-offset-2" href={`${REPO_URL}/edit/main/README.md`}>
             Edit the list
           </a>
@@ -121,10 +158,11 @@ function Header() {
   )
 }
 
-function Hero({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
+function Hero({ rows, loaded, extensions }: { rows: Browser[]; loaded: boolean; extensions: number }) {
   const left = daysUntil(ARC_END)
   const stats = [
     { label: "browsers", value: rows.length },
+    { label: "extensions", value: extensions },
     { label: "updated this month", value: loaded ? rows.filter((r) => r.date && daysSince(r.date) <= 31).length : "–" },
     { label: "open source", value: rows.filter((r) => r.open).length },
   ]
@@ -157,7 +195,7 @@ function Hero({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
         can pick where to go next.
       </p>
 
-      <dl className="mt-7 flex flex-wrap gap-x-9 gap-y-2">
+      <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-9 sm:gap-y-2">
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col-reverse">
             <dt className="text-[13px] text-muted-foreground">{s.label}</dt>
@@ -243,47 +281,80 @@ function Timeline() {
   )
 }
 
+function Lists({ browsers, extensions, loaded }: { browsers: Browser[]; extensions: Extension[]; loaded: boolean }) {
+  const fromHash = (): ListKind => (location.hash === "#extensions" ? "extensions" : "browsers")
+  const [kind, setKind] = useState<ListKind>(fromHash)
+  useEffect(() => {
+    const onHash = () => setKind(fromHash())
+    addEventListener("hashchange", onHash)
+    return () => removeEventListener("hashchange", onHash)
+  }, [])
+
+  function show(next: ListKind) {
+    setKind(next)
+    history.replaceState(null, "", next === "extensions" ? "#extensions" : location.pathname + location.search)
+  }
+
+  return (
+    <section className="pt-6 pb-10">
+      <div role="tablist" aria-label="Lists" className="mb-4 flex gap-6 border-b">
+        {LISTS.map((t) => {
+          const on = kind === t.value
+          return (
+            <button
+              key={t.value}
+              id={`tab-${t.value}`}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-controls={`panel-${t.value}`}
+              onClick={() => show(t.value)}
+              className={cn(
+                "-mb-px border-b-2 border-transparent pb-2.5 text-[22px] font-semibold tracking-tight text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                on && "border-brand text-foreground",
+              )}
+            >
+              {t.label}
+            </button>
+          )
+        })}
+      </div>
+      <div role="tabpanel" id={`panel-${kind}`} aria-labelledby={`tab-${kind}`}>
+        {kind === "browsers" ? (
+          <BrowserList rows={browsers} loaded={loaded} />
+        ) : (
+          <ExtensionList rows={extensions} loaded={loaded} />
+        )}
+      </div>
+    </section>
+  )
+}
+
 function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
   const [q, setQ] = useState("")
   const [engine, setEngine] = useState("all")
   const [platform, setPlatform] = useState("all")
   const [openOnly, setOpenOnly] = useState(false)
-  const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "name", dir: "asc" })
+  const [sort, setSort] = useState<Sort<SortKey>>({ key: "name", dir: "asc" })
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase()
-    const d = sort.dir === "asc" ? 1 : -1
-    return rows
-      .filter(
-        (r) =>
-          (engine === "all" || r.families.includes(engine as Family)) &&
-          (platform === "all" || r.platforms.includes(platform as OS)) &&
-          (!openOnly || r.open) &&
-          (!needle || `${r.name} ${r.engine} ${r.license} ${r.platforms.join(" ")}`.toLowerCase().includes(needle)),
-      )
-      .sort((a, b) => {
-        const x = a[sort.key]
-        const y = b[sort.key]
-        const noX = x == null || x === ""
-        const noY = y == null || y === ""
-        if (noX !== noY) return noX ? 1 : -1 // empty values always go last
-        if (!noX && x !== y) {
-          return (typeof x === "number" ? x - (y as number) : String(x).localeCompare(String(y))) * d
-        }
-        return a.name.localeCompare(b.name)
-      })
+    const matching = rows.filter(
+      (r) =>
+        (engine === "all" || r.families.includes(engine as Family)) &&
+        (platform === "all" || r.platforms.includes(platform as OS)) &&
+        (!openOnly || r.open) &&
+        (!needle || `${r.name} ${r.engine} ${r.license} ${r.platforms.join(" ")}`.toLowerCase().includes(needle)),
+    )
+    return sortRows(matching, (r) => r[sort.key], sort.dir)
   }, [rows, q, engine, platform, openOnly, sort])
 
-  function sortBy(c: (typeof COLUMNS)[number]) {
-    setSort((s) => (s.key === c.key ? { key: c.key, dir: s.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: c.first }))
-  }
 
   const engineCount = (f: string) => rows.filter((r) => r.families.includes(f as Family)).length
   const platformCount = (os: string) => rows.filter((r) => r.platforms.includes(os as OS)).length
 
   return (
-    <section className="pt-6 pb-10">
-      <h2 className="mb-1.5 text-[22px] font-semibold tracking-tight">Browsers</h2>
+    <>
       <p className="mb-5 max-w-[78ch] text-sm text-muted-foreground">
         Created is when the repo was made, so sort by it to spot newcomers. Updated is the latest GitHub
         push; “no data” means there is no public repo. Contributors are GitHub accounts with commits, bots
@@ -340,44 +411,14 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
       </div>
 
       <div className="border-t" aria-live="polite">
-        <div
-          role="group"
-          aria-label="Sort by column"
-          className={cn(
-            ROW,
-            "scrollbar-none sticky top-0 z-10 flex gap-[18px] overflow-x-auto border-b bg-background/88 py-0 backdrop-blur-md md:grid md:items-center md:py-0",
-          )}
-        >
-          <span className="self-center text-xs text-faint md:hidden">Sort</span>
-          {COLUMNS.map((c) => {
-            const on = sort.key === c.key
-            return (
-              <button
-                key={c.key}
-                type="button"
-                onClick={() => sortBy(c)}
-                aria-label={`Sort by ${c.label}${on ? `, sorted ${sort.dir === "asc" ? "ascending" : "descending"}` : ""}`}
-                className={cn(
-                  "inline-flex flex-none cursor-pointer items-center gap-1 rounded py-3 whitespace-nowrap text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                  on && "text-foreground",
-                )}
-              >
-                {c.label}
-                <span className="w-[1em]">
-                  {on && (sort.dir === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
-                </span>
-              </button>
-            )
-          })}
-          <div className="hidden md:block" />
-        </div>
+        <SortHeader columns={COLUMNS} sort={sort} onSort={setSort} row={ROW} />
 
         {shown.map((r) => (
           <Row key={r.name} r={r} loaded={loaded} />
         ))}
         {!shown.length && <div className="px-2 py-10 text-center text-muted-foreground">No browsers match these filters.</div>}
       </div>
-    </section>
+    </>
   )
 }
 
@@ -521,6 +562,246 @@ function Row({ r, loaded }: { r: Browser; loaded: boolean }) {
       </div>
 
       <div className="col-span-full row-start-4 mt-1 flex gap-1.5 md:col-span-1 md:col-start-8 md:row-span-2 md:row-start-1 md:mt-0 md:justify-end">
+        {r.site && <LinkButton href={r.site}>Website ↗</LinkButton>}
+        {r.repo && <LinkButton href={r.repo}>{/github\.com/.test(r.repo) ? "GitHub ↗" : "Code ↗"}</LinkButton>}
+      </div>
+    </div>
+  )
+}
+
+function sortRows<T extends { name: string }>(rows: T[], value: (r: T) => string | number | null, dir: Dir) {
+  const d = dir === "asc" ? 1 : -1
+  return [...rows].sort((a, b) => {
+    const x = value(a)
+    const y = value(b)
+    const noX = x == null || x === ""
+    const noY = y == null || y === ""
+    if (noX !== noY) return noX ? 1 : -1 // empty values always go last
+    if (!noX && x !== y) {
+      return (typeof x === "number" ? x - (y as number) : String(x).localeCompare(String(y))) * d
+    }
+    return a.name.localeCompare(b.name)
+  })
+}
+
+function SortHeader<K extends string>({
+  columns,
+  sort,
+  onSort,
+  row,
+}: {
+  columns: Column<K>[]
+  sort: Sort<K>
+  onSort: (next: Sort<K>) => void
+  row: string
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Sort by column"
+      className={cn(
+        row,
+        "scrollbar-none sticky top-0 z-10 flex gap-[18px] overflow-x-auto border-b bg-background/88 py-0 backdrop-blur-md md:grid md:items-center md:py-0",
+      )}
+    >
+      <span className="self-center text-xs text-faint md:hidden">Sort</span>
+      {columns.map((c) => {
+        const on = sort.key === c.key
+        return (
+          <button
+            key={c.key}
+            type="button"
+            onClick={() => onSort(on ? { key: c.key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: c.first })}
+            aria-label={`Sort by ${c.label}${on ? `, sorted ${sort.dir === "asc" ? "ascending" : "descending"}` : ""}`}
+            className={cn(
+              "inline-flex flex-none cursor-pointer items-center gap-1 rounded py-3 whitespace-nowrap text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              on && "text-foreground",
+            )}
+          >
+            {c.label}
+            <span className="w-[1em]">
+              {on && (sort.dir === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
+            </span>
+          </button>
+        )
+      })}
+      <div className="hidden md:block" />
+    </div>
+  )
+}
+
+function ExtensionList({ rows, loaded }: { rows: Extension[]; loaded: boolean }) {
+  const [q, setQ] = useState("")
+  const [browser, setBrowser] = useState("all")
+  const [openOnly, setOpenOnly] = useState(false)
+  const [sort, setSort] = useState<Sort<ExtensionSortKey>>({ key: "name", dir: "asc" })
+
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    const matching = rows.filter(
+      (r) =>
+        (browser === "all" || r.browsers.includes(browser as ExtensionBrowser)) &&
+        (!openOnly || r.open) &&
+        (!needle || `${r.name} ${r.license} ${r.browsers.join(" ")}`.toLowerCase().includes(needle)),
+    )
+    return sortRows(matching, (r) => (sort.key === "browser" ? r.browsers.join(", ") : r[sort.key]), sort.dir)
+  }, [rows, q, browser, openOnly, sort])
+
+  const browserCount = (b: ExtensionBrowser) => rows.filter((r) => r.browsers.includes(b)).length
+
+  return (
+    <>
+      <p className="mb-5 max-w-[78ch] text-sm text-muted-foreground">
+        Not ready to switch browsers? These extensions bring Arc habits to the browser you already use. Browser lists
+        where an extension can be installed. Created, Updated and Contributors work as in the browser list.
+      </p>
+
+      <div className="mb-4 flex flex-col gap-2.5" role="group" aria-label="Filters">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative min-w-0 flex-[1_1_220px]">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search extensions"
+              aria-label="Search extensions and browsers"
+              className="bg-card pl-9 placeholder:text-muted-foreground"
+            />
+          </div>
+
+          <Toggle
+            variant="outline"
+            pressed={openOnly}
+            onPressedChange={setOpenOnly}
+            className="bg-card px-3 text-label data-[state=on]:text-foreground"
+          >
+            Open source
+          </Toggle>
+        </div>
+
+        <FilterGroup
+          label="Browser"
+          value={browser}
+          onChange={setBrowser}
+          options={[
+            { value: "all", label: "All", count: rows.length },
+            ...EXTENSION_BROWSERS.filter((b) => browserCount(b) > 0).map((b) => ({
+              value: b,
+              label: b,
+              count: browserCount(b),
+            })),
+          ]}
+        />
+      </div>
+
+      <div className="border-t" aria-live="polite">
+        <SortHeader columns={EXTENSION_COLUMNS} sort={sort} onSort={setSort} row={EXTENSION_ROW} />
+
+        {shown.map((r) => (
+          <ExtensionRow key={r.name} r={r} loaded={loaded} />
+        ))}
+        {!shown.length && (
+          <div className="px-2 py-10 text-center text-muted-foreground">
+            {rows.length ? (
+              "No extensions match these filters."
+            ) : (
+              <>
+                No extensions listed yet.{" "}
+                <a className="text-foreground underline underline-offset-2" href={`${REPO_URL}/blob/main/CONTRIBUTING.md#add-an-extension`}>
+                  Add one
+                </a>
+                .
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
+function ExtensionRow({ r, loaded }: { r: Extension; loaded: boolean }) {
+  const checking = !loaded && /github\.com/.test(r.repo)
+  return (
+    <div className={cn(EXTENSION_ROW, "border-b hover:bg-muted md:items-center")}>
+      <div className="col-start-1 row-start-1 min-w-0 font-semibold tracking-[-0.01em]">{r.name}</div>
+
+      {/* Phones: browser, license, stars, contributors and created share one line. */}
+      <div className="col-span-full row-start-2 flex flex-wrap gap-x-3 gap-y-0.5 md:contents">
+        <div className="text-sm text-muted-foreground md:col-start-2 md:row-start-1">
+          {r.browsers.length ? r.browsers.join(", ") : <span className="text-faint">—</span>}
+        </div>
+
+        <div className="font-mono text-[13px] text-muted-foreground md:col-start-3 md:row-start-1">{r.license}</div>
+
+        <div
+          className={cn(
+            "font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums md:col-start-4 md:row-start-1",
+            r.stars == null && "hidden md:block",
+          )}
+          title={r.stars != null ? `${r.stars.toLocaleString()} GitHub stars` : undefined}
+        >
+          {r.stars == null ? (
+            "–"
+          ) : (
+            <>
+              <span className="text-base leading-none" aria-hidden="true">★</span> {short(r.stars)}
+            </>
+          )}
+        </div>
+
+        <div
+          className={cn(
+            "inline-flex items-center gap-1 font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums md:col-start-5 md:row-start-1",
+            r.contributors == null && "hidden md:inline-flex",
+          )}
+          title={r.contributors != null ? `${r.contributors.toLocaleString()} contributors` : undefined}
+        >
+          {r.contributors == null ? (
+            "–"
+          ) : (
+            <>
+              <Users className="size-3.5" aria-hidden="true" />
+              {short(r.contributors)}
+            </>
+          )}
+        </div>
+
+        <div
+          className={cn(
+            "text-sm text-muted-foreground md:col-start-6 md:row-start-1 md:text-foreground",
+            !checking && !r.created && "hidden md:block",
+          )}
+          title={r.created || undefined}
+        >
+          {checking ? (
+            <span className="text-muted-foreground">Checking…</span>
+          ) : r.created ? (
+            <>
+              <span className="md:hidden">Created </span>
+              {ago(r.created)}
+            </>
+          ) : (
+            <span className="text-faint">no data</span>
+          )}
+        </div>
+      </div>
+
+      <div
+        className="col-start-2 row-start-1 text-right text-[13px] text-muted-foreground md:col-start-7 md:text-left md:text-sm md:text-foreground"
+        title={r.date || undefined}
+      >
+        {checking ? (
+          <span className="text-muted-foreground">Checking…</span>
+        ) : r.date ? (
+          ago(r.date)
+        ) : (
+          <span className="text-faint">no data</span>
+        )}
+      </div>
+
+      <div className="col-span-full row-start-3 mt-1 flex gap-1.5 empty:hidden md:col-span-1 md:col-start-8 md:row-start-1 md:mt-0 md:justify-end">
         {r.site && <LinkButton href={r.site}>Website ↗</LinkButton>}
         {r.repo && <LinkButton href={r.repo}>{/github\.com/.test(r.repo) ? "GitHub ↗" : "Code ↗"}</LinkButton>}
       </div>
