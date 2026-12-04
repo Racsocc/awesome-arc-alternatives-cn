@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { ArrowDown, ArrowUp, Moon, Search, Sun, Users } from "lucide-react"
+import { ArrowDown, ArrowUp, Code, Globe, Moon, Search, Sun, Users } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -42,10 +42,9 @@ const COLUMNS: Column<SortKey>[] = [
   { key: "date", label: "最近更新", first: "desc" },
 ]
 
-// Desktop: eight columns, two lines in the first one (name + platforms). Phones: one
-// column with small labels.
+// Desktop: data columns followed by icons and selection. Phones: stacked rows.
 const ROW =
-  "grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 px-1 py-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_76px_116px_minmax(0,0.9fr)_minmax(0,0.9fr)_168px] md:grid-rows-[auto_auto] md:gap-x-4 md:gap-y-0 md:px-2 md:py-3.5"
+  "grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 px-1 py-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_56px_72px_minmax(0,0.9fr)_minmax(0,0.9fr)_70px_44px] md:grid-rows-[auto_auto] md:gap-x-3 md:gap-y-0 md:px-2 md:py-3.5"
 
 type ExtensionSortKey = "name" | "browser" | "license" | "stars" | "contributors" | "date" | "created"
 const EXTENSION_COLUMNS: Column<ExtensionSortKey>[] = [
@@ -58,7 +57,7 @@ const EXTENSION_COLUMNS: Column<ExtensionSortKey>[] = [
 // Same columns as ROW, one line per row on desktop. Phones: name and date, then the
 // details, then the links.
 const EXTENSION_ROW =
-  "grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 px-1 py-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_76px_116px_minmax(0,0.9fr)_minmax(0,0.9fr)_168px] md:gap-x-4 md:gap-y-0 md:px-2 md:py-3.5"
+  "grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5 px-1 py-4 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_56px_72px_minmax(0,0.9fr)_minmax(0,0.9fr)_70px] md:gap-x-3 md:gap-y-0 md:px-2 md:py-3.5"
 
 type ListKind = "browsers" | "extensions"
 const LISTS: { value: ListKind; label: string }[] = [
@@ -335,23 +334,37 @@ function Lists({ browsers, extensions, loaded }: { browsers: Browser[]; extensio
 
 function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
   const [q, setQ] = useState("")
-  const [engine, setEngine] = useState("all")
-  const [platform, setPlatform] = useState("all")
+  const [engines, setEngines] = useState<string[]>([])
+  const [platforms, setPlatforms] = useState<string[]>([])
   const [openOnly, setOpenOnly] = useState(false)
   const [sort, setSort] = useState<Sort<SortKey>>({ key: "name", dir: "asc" })
+  const [{ names: selected, only: selectedOnly }, setSelection] = useState(() => ({
+    names: new Set<string>(),
+    only: false,
+  }))
+
+  function select(name: string, checked: boolean) {
+    setSelection(({ names, only }) => {
+      const next = new Set(names)
+      if (checked) next.add(name)
+      else next.delete(name)
+      return { names: next, only: only && next.size > 0 }
+    })
+  }
 
   const shown = useMemo(() => {
+    if (selectedOnly) return sortRows(rows.filter((r) => selected.has(r.name)), (r) => r[sort.key], sort.dir)
+
     const needle = q.trim().toLowerCase()
     const matching = rows.filter(
       (r) =>
-        (engine === "all" || r.families.includes(engine as Family)) &&
-        (platform === "all" || r.platforms.includes(platform as OS)) &&
+        engines.every((engine) => r.families.includes(engine as Family)) &&
+        platforms.every((platform) => r.platforms.includes(platform as OS)) &&
         (!openOnly || r.open) &&
         (!needle || `${r.name} ${r.engine} ${engineLabel(r.engine)} ${r.license} ${licenseLabel(r.license)} ${r.platforms.join(" ")}`.toLowerCase().includes(needle)),
     )
     return sortRows(matching, (r) => r[sort.key], sort.dir)
-  }, [rows, q, engine, platform, openOnly, sort])
-
+  }, [rows, q, engines, platforms, openOnly, sort, selectedOnly, selected])
 
   const engineCount = (f: string) => rows.filter((r) => r.families.includes(f as Family)).length
   const platformCount = (os: string) => rows.filter((r) => r.platforms.includes(os as OS)).length
@@ -363,7 +376,8 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
         贡献者只统计有提交的 GitHub 账号，不含机器人。平台列显示浏览器支持或已公布支持的系统。
       </p>
 
-      <div className="mb-4 flex flex-col gap-2.5" role="group" aria-label="筛选">
+      <fieldset disabled={selectedOnly} className="mb-4 flex min-w-0 flex-col gap-2.5 disabled:opacity-50">
+        <legend className="sr-only">筛选</legend>
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-0 flex-[1_1_220px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -388,9 +402,10 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
         </div>
 
         <FilterGroup
+          multiple
           label="内核"
-          value={engine}
-          onChange={setEngine}
+          value={engines}
+          onChange={setEngines}
           options={[
             { value: "all", label: "全部", count: rows.length },
             ...ENGINES.filter((f) => engineCount(f) > 0).map((f) => ({ value: f, label: familyLabel(f), count: engineCount(f) })),
@@ -398,9 +413,10 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
         />
 
         <FilterGroup
+          multiple
           label="平台"
-          value={platform}
-          onChange={setPlatform}
+          value={platforms}
+          onChange={setPlatforms}
           options={[
             { value: "all", label: "全部", count: rows.length },
             ...OSES.filter((os) => platformCount(os) > 0).map((os) => ({
@@ -410,13 +426,34 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
             })),
           ]}
         />
+      </fieldset>
+
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2" role="group" aria-label="浏览器对比">
+        <span className="text-sm text-muted-foreground" aria-live="polite">已选 {selected.size} 款</span>
+        <Toggle
+          variant="outline"
+          size="sm"
+          pressed={selectedOnly}
+          disabled={selected.size === 0}
+          onPressedChange={(only) => setSelection((current) => ({ ...current, only }))}
+        >
+          只看已选
+        </Toggle>
+        {selected.size > 0 && (
+          <Button variant="ghost" size="xs" onClick={() => setSelection({ names: new Set(), only: false })}>
+            清空已选
+          </Button>
+        )}
+        <span className="min-w-0 text-xs text-muted-foreground">
+          {selectedOnly ? "原筛选已暂停，退出后恢复。" : "内核与平台可多选，结果需满足全部选项。"}
+        </span>
       </div>
 
       <div className="border-t" aria-live="polite">
-        <SortHeader columns={COLUMNS} sort={sort} onSort={setSort} row={ROW} />
+        <SortHeader columns={COLUMNS} sort={sort} onSort={setSort} row={ROW} compare />
 
         {shown.map((r) => (
-          <Row key={r.name} r={r} loaded={loaded} />
+          <Row key={r.name} r={r} loaded={loaded} selected={selected.has(r.name)} onSelect={select} />
         ))}
         {!shown.length && <div className="px-2 py-10 text-center text-muted-foreground">没有符合条件的浏览器。</div>}
       </div>
@@ -424,48 +461,61 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
   )
 }
 
-function FilterGroup({
-  label,
-  value,
-  onChange,
-  options,
-}: {
+type FilterGroupProps = {
   label: string
-  value: string
-  onChange: (value: string) => void
   options: { value: string; label: string; count: number }[]
-}) {
+} & (
+  | { multiple: true; value: string[]; onChange: (value: string[]) => void }
+  | { multiple?: false; value: string; onChange: (value: string) => void }
+)
+
+function FilterGroup(props: FilterGroupProps) {
+  const { label, options } = props
+  const shared = {
+    spacing: 0.5,
+    "aria-label": label,
+    className: "w-max rounded-[10px] border border-input bg-card p-[3px]",
+    children: options.map((o) => (
+      <ToggleGroupItem
+        key={o.value}
+        value={o.value}
+        className="h-7 gap-1.5 rounded-[7px] px-2.5 font-normal text-label hover:bg-muted hover:text-foreground data-[state=on]:bg-accent data-[state=on]:font-medium data-[state=on]:text-foreground"
+      >
+        {o.label}
+        <span className="font-mono text-xs text-muted-foreground">{o.count}</span>
+      </ToggleGroupItem>
+    )),
+  }
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <span className="w-14 flex-none text-[10px] font-medium tracking-[0.07em] text-muted-foreground uppercase">
         {label}
       </span>
       <div className="scrollbar-none min-w-0 flex-1 overflow-x-auto">
-        <ToggleGroup
-          type="single"
-          spacing={0.5}
-          value={value}
-          onValueChange={(v) => v && onChange(v)}
-          aria-label={label}
-          className="w-max rounded-[10px] border border-input bg-card p-[3px]"
-        >
-          {options.map((o) => (
-            <ToggleGroupItem
-              key={o.value}
-              value={o.value}
-              className="h-7 gap-1.5 rounded-[7px] px-2.5 font-normal text-label hover:bg-muted hover:text-foreground data-[state=on]:bg-accent data-[state=on]:font-medium data-[state=on]:text-foreground"
-            >
-              {o.label}
-              <span className="font-mono text-xs text-muted-foreground">{o.count}</span>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        {props.multiple ? (
+          <ToggleGroup
+            {...shared}
+            type="multiple"
+            value={props.value.length ? props.value : ["all"]}
+            onValueChange={(next) => {
+              // "all" is the placeholder for an empty selection, not an additional filter.
+              props.onChange(props.value.length && next.includes("all") ? [] : next.filter((v) => v !== "all"))
+            }}
+          />
+        ) : (
+          <ToggleGroup {...shared} type="single" value={props.value} onValueChange={(v) => v && props.onChange(v)} />
+        )}
       </div>
     </div>
   )
 }
 
-function Row({ r, loaded }: { r: Browser; loaded: boolean }) {
+function Row({ r, loaded, selected, onSelect }: {
+  r: Browser
+  loaded: boolean
+  selected: boolean
+  onSelect: (name: string, checked: boolean) => void
+}) {
   const checking = !loaded && /github\.com/.test(r.repo)
   return (
     <div className={cn(ROW, "border-b hover:bg-muted md:items-center")}>
@@ -563,10 +613,19 @@ function Row({ r, loaded }: { r: Browser; loaded: boolean }) {
         )}
       </div>
 
-      <div className="col-span-full row-start-4 mt-1 flex gap-1.5 md:col-span-1 md:col-start-8 md:row-span-2 md:row-start-1 md:mt-0 md:justify-end">
-        {r.site && <LinkButton href={r.site}>官网 ↗</LinkButton>}
-        {r.repo && <LinkButton href={r.repo}>{/github\.com/.test(r.repo) ? "GitHub ↗" : "源码 ↗"}</LinkButton>}
+      <div className="col-start-1 row-start-4 mt-1 flex gap-1 md:col-start-8 md:row-span-2 md:row-start-1 md:mt-0 md:justify-end">
+        <RowLinks entry={r} />
       </div>
+      <label className="col-start-2 row-start-4 mt-1 inline-flex min-h-8 cursor-pointer items-center justify-end gap-1.5 justify-self-end text-xs text-muted-foreground md:col-start-9 md:row-span-2 md:row-start-1 md:mt-0 md:w-full md:justify-center">
+        <input
+          type="checkbox"
+          aria-label={`${r.name} 加入对比`}
+          checked={selected}
+          onChange={(e) => onSelect(r.name, e.currentTarget.checked)}
+          className="size-4 cursor-pointer accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        />
+        <span className="md:hidden">对比</span>
+      </label>
     </div>
   )
 }
@@ -591,11 +650,13 @@ function SortHeader<K extends string>({
   sort,
   onSort,
   row,
+  compare = false,
 }: {
   columns: Column<K>[]
   sort: Sort<K>
   onSort: (next: Sort<K>) => void
   row: string
+  compare?: boolean
 }) {
   return (
     <div
@@ -628,6 +689,7 @@ function SortHeader<K extends string>({
         )
       })}
       <div className="hidden md:block" />
+      {compare && <span className="hidden text-center text-xs font-medium text-muted-foreground md:block">对比</span>}
     </div>
   )
 }
@@ -802,19 +864,28 @@ function ExtensionRow({ r, loaded }: { r: Extension; loaded: boolean }) {
         )}
       </div>
 
-      <div className="col-span-full row-start-3 mt-1 flex gap-1.5 empty:hidden md:col-span-1 md:col-start-8 md:row-start-1 md:mt-0 md:justify-end">
-        {r.site && <LinkButton href={r.site}>官网 ↗</LinkButton>}
-        {r.repo && <LinkButton href={r.repo}>{/github\.com/.test(r.repo) ? "GitHub ↗" : "源码 ↗"}</LinkButton>}
+      <div className="col-span-full row-start-3 mt-1 flex gap-1 empty:hidden md:col-span-1 md:col-start-8 md:row-start-1 md:mt-0 md:justify-end">
+        <RowLinks entry={r} />
       </div>
     </div>
   )
 }
 
-function LinkButton({ href, children }: { href: string; children: React.ReactNode }) {
+function RowLinks({ entry }: { entry: { name: string; site: string; repo: string } }) {
+  const github = entry.repo.startsWith("https://github.com/")
   return (
-    <Button variant="outline" size="sm" asChild className="bg-card px-3 font-normal text-label hover:text-foreground">
-      <a href={href} target="_blank" rel="noopener">
-        {children}
+    <>
+      {entry.site && <IconLink href={entry.site} label={`${entry.name} 官网`} icon={Globe} />}
+      {entry.repo && <IconLink href={entry.repo} label={`${entry.name} ${github ? "GitHub" : "源码"}`} icon={github ? GitHubIcon : Code} />}
+    </>
+  )
+}
+
+function IconLink({ href, label, icon: Icon }: { href: string; label: string; icon: typeof Globe | typeof GitHubIcon }) {
+  return (
+    <Button variant="ghost" size="icon-sm" asChild>
+      <a href={href} target="_blank" rel="noopener" aria-label={label} title={label}>
+        <Icon aria-hidden="true" />
       </a>
     </Button>
   )
