@@ -81,6 +81,7 @@ Sorted by name. The Platforms column lists where each browser runs or is announc
 | Zephium | WebKit (macOS) + Chromium (Windows) | Windows, macOS | MPL-2.0 | [zephium.app](https://zephium.app) | [zephium-browser/Zephium](https://github.com/zephium-browser/Zephium) |
 | Zepper | Chromium (Electron) | macOS, Linux | GPL-3.0 | [mrdsa.dev/zepper](https://mrdsa.dev/zepper) | [imdewan/zepper-browser](https://github.com/imdewan/zepper-browser) |
 | Zigzag | WebKit | macOS | Apache-2.0 | [zigzagbrowser.com](https://zigzagbrowser.com/) | [ZigaoWang/zigzag](https://github.com/ZigaoWang/zigzag) |
+| Zitter | Chromium (Content API) | macOS, Windows | Apache-2.0 | — | [doctorspider42/zitter](https://github.com/doctorspider42/zitter) |
 <!-- list:end -->
 
 Missing a browser, or something out of date? [Edit this table](CONTRIBUTING.md).
