@@ -1,6 +1,5 @@
-// The browser and extension lists live in README.md. Vite bundles the file into the page
-// at build time, so to add or change an entry, edit README.md only.
-import readme from "../../README.md?raw"
+// Vite bundles the validated upstream catalog at build time.
+import catalog from "../../catalog.md?raw"
 
 export type Family = "Chromium" | "WebKit" | "Gecko" | "Mixed" | "Other"
 export type OS = "Windows" | "macOS" | "Linux" | "iOS" | "Android"
@@ -120,8 +119,8 @@ export function parseExtensions(md: string): Extension[] {
   )
 }
 
-export const BROWSERS = parseBrowsers(readme)
-export const EXTENSIONS = parseExtensions(readme)
+export const BROWSERS = parseBrowsers(catalog)
+export const EXTENSIONS = parseExtensions(catalog)
 
 export function daysSince(date: string) {
   return Math.floor((NOW - new Date(date + "T00:00").getTime()) / DAY)
@@ -129,13 +128,12 @@ export function daysSince(date: string) {
 
 export function ago(date: string) {
   const d = daysSince(date)
-  if (d < 1) return "today"
-  if (d < 2) return "yesterday"
-  if (d < 14) return `${d} days ago`
-  if (d < 60) return `${Math.round(d / 7)} weeks ago`
-  if (d < 365) return `${Math.round(d / 30)} months ago`
-  const y = Math.round(d / 365)
-  return y === 1 ? "1 year ago" : `${y} years ago`
+  if (d < 1) return "今天"
+  if (d < 2) return "昨天"
+  if (d < 14) return `${d} 天前`
+  if (d < 60) return `${Math.round(d / 7)} 周前`
+  if (d < 365) return `${Math.round(d / 30)} 个月前`
+  return `${Math.round(d / 365)} 年前`
 }
 
 export function short(n: number) {

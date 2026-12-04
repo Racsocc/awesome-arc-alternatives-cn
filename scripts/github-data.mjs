@@ -1,5 +1,5 @@
 // Fetches stars, the latest push date, the creation date and the contributor count for
-// every GitHub repo in the README tables, and writes them to public/github.json. The page
+// every GitHub repo in the catalog, and writes them to public/github.json. The page
 // reads that file, so visitors make no GitHub API calls and never hit the anonymous rate
 // limit.
 //
@@ -11,12 +11,12 @@
 // the run: the page then fetches that one repo live.
 import {mkdir, readFile, writeFile} from "node:fs/promises"
 
-const readme = await readFile(new URL("../README.md", import.meta.url), "utf8")
+const readme = await readFile(new URL("../catalog.md", import.meta.url), "utf8")
 const block = ["list", "extensions"]
   .map((name) => readme.split(`<!-- ${name}:start -->`)[1].split(`<!-- ${name}:end -->`)[0])
   .join("\n")
 // Same slug rule as src/lib/browsers.ts, so the keys match.
-const all = [...new Set([...block.matchAll(/\]\(https:\/\/github\.com\/([^/]+\/[^/#?)]+)\)/g)].map((m) => m[1]))]
+const all = [...new Set([...block.matchAll(/\]\(https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\)/g)].map((m) => m[1]))]
 const only = process.argv.slice(2)
 const slugs = only.length ? all.filter((s) => only.includes(s)) : all
 
@@ -25,7 +25,7 @@ const headers = {Accept: "application/vnd.github+json", "User-Agent": "awesome-a
 if (token) headers.Authorization = `Bearer ${token}`
 
 async function get(path) {
-  const res = await fetch(`https://api.github.com/${path}`, {headers})
+  const res = await fetch(`https://api.github.com/${path}`, {headers, signal: AbortSignal.timeout(20_000)})
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return res.status === 204 ? [] : res.json() // 204: empty repo, no contributors
 }

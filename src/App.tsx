@@ -33,13 +33,13 @@ type Sort<K extends string> = { key: K; dir: Dir }
 
 type SortKey = "name" | "engine" | "license" | "stars" | "contributors" | "date" | "created"
 const COLUMNS: Column<SortKey>[] = [
-  { key: "name", label: "Browser", first: "asc" },
-  { key: "engine", label: "Engine", first: "asc" },
-  { key: "license", label: "License", first: "asc" },
-  { key: "stars", label: "Stars", first: "desc" },
-  { key: "contributors", label: "Contributors", first: "desc" },
-  { key: "created", label: "Created", first: "desc" },
-  { key: "date", label: "Updated", first: "desc" },
+  { key: "name", label: "浏览器", first: "asc" },
+  { key: "engine", label: "内核", first: "asc" },
+  { key: "license", label: "许可证", first: "asc" },
+  { key: "stars", label: "星标", first: "desc" },
+  { key: "contributors", label: "贡献者", first: "desc" },
+  { key: "created", label: "创建时间", first: "desc" },
+  { key: "date", label: "最近更新", first: "desc" },
 ]
 
 // Desktop: eight columns, two lines in the first one (name + platforms). Phones: one
@@ -49,13 +49,10 @@ const ROW =
 
 type ExtensionSortKey = "name" | "browser" | "license" | "stars" | "contributors" | "date" | "created"
 const EXTENSION_COLUMNS: Column<ExtensionSortKey>[] = [
-  { key: "name", label: "Extension", first: "asc" },
-  { key: "browser", label: "Browser", first: "asc" },
-  { key: "license", label: "License", first: "asc" },
-  { key: "stars", label: "Stars", first: "desc" },
-  { key: "contributors", label: "Contributors", first: "desc" },
-  { key: "created", label: "Created", first: "desc" },
-  { key: "date", label: "Updated", first: "desc" },
+  { key: "name", label: "扩展", first: "asc" },
+  { key: "browser", label: "浏览器", first: "asc" },
+  ...COLUMNS.filter((column) => column.key !== "name" && column.key !== "engine")
+    .map(({ key, label, first }) => ({ key: key as ExtensionSortKey, label, first })),
 ]
 
 // Same columns as ROW, one line per row on desktop. Phones: name and date, then the
@@ -65,15 +62,20 @@ const EXTENSION_ROW =
 
 type ListKind = "browsers" | "extensions"
 const LISTS: { value: ListKind; label: string }[] = [
-  { value: "browsers", label: "Browsers" },
-  { value: "extensions", label: "Extensions" },
+  { value: "browsers", label: "浏览器" },
+  { value: "extensions", label: "扩展" },
 ]
+
+const UPSTREAM = "https://github.com/igorsyrbu/awesome-arc-alternatives"
+const engineLabel = (value: string) => value.replace(/\bfork\b/g, "分支").replace(/\bunconfirmed\b/g, "未确认")
+const licenseLabel = (value: string) => value === "Closed" ? "闭源" : value === "Unknown" ? "未知" : value
+const familyLabel = (value: Family) => value === "Mixed" ? "混合" : value === "Other" ? "其他" : value
 
 const ARC_END = new Date(2026, 11, 22)
 const TIMELINE = [
-  { date: "2026-10-22", label: "Oct 22", text: "No new Arc accounts" },
-  { date: "2026-11-23", label: "Nov 23", text: "Arc Search AI features off, no sync" },
-  { date: "2026-12-22", label: "Dec 22", text: "Arc stops working. Accounts deleted within 30 days", final: true },
+  { date: "2026-10-22", label: "10 月 22 日", text: "停止注册 Arc 账号" },
+  { date: "2026-11-23", label: "11 月 23 日", text: "Arc Search 停用 AI 功能，停止同步" },
+  { date: "2026-12-22", label: "12 月 22 日", text: "Arc 停止运行，账号将在 30 天内删除", final: true },
 ]
 
 export default function App() {
@@ -100,14 +102,14 @@ export default function App() {
       <Lists browsers={browsers} extensions={extensions} loaded={loaded} />
       <footer className="flex flex-wrap justify-between gap-x-6 gap-y-2 border-t pt-8 pb-12 text-[13px] text-muted-foreground">
         <span>
-          Missing a browser or extension, or something out of date?{" "}
-          <a className="text-foreground underline underline-offset-2" href={`${REPO_URL}/edit/main/README.md`}>
-            Edit the list
+          漏收了浏览器或扩展，或者有信息过时了？{" "}
+          <a className="text-foreground underline underline-offset-2" href={`${UPSTREAM}/blob/main/CONTRIBUTING.md`}>
+            向上游提交更新
           </a>
-          .
         </span>
         <span>
-          Not affiliated with The Browser Company ·{" "}
+          <a className="text-foreground underline underline-offset-2" href={UPSTREAM}>上游项目</a>
+          {" · 与 The Browser Company 无关联 · "}
           <a className="text-foreground underline underline-offset-2" href={`${REPO_URL}/blob/main/LICENSE`}>
             CC0
           </a>
@@ -134,7 +136,7 @@ function Header() {
     <header className="flex items-center justify-between gap-3 py-[18px]">
       <a href="./" className="flex min-w-0 items-center gap-2.5 leading-tight font-medium">
         <Logo />
-        Awesome Arc Alternatives
+        Arc 替代浏览器清单
       </a>
       <nav className="flex items-center gap-2">
         <Button variant="outline" asChild className="text-label max-sm:size-9 max-sm:px-0">
@@ -148,8 +150,8 @@ function Header() {
           size="icon"
           className="text-label"
           onClick={toggleTheme}
-          aria-label="Switch light or dark theme"
-          title="Switch theme"
+          aria-label="切换浅色或深色主题"
+          title="切换主题"
         >
           {dark ? <Moon /> : <Sun />}
         </Button>
@@ -161,10 +163,10 @@ function Header() {
 function Hero({ rows, loaded, extensions }: { rows: Browser[]; loaded: boolean; extensions: number }) {
   const left = daysUntil(ARC_END)
   const stats = [
-    { label: "browsers", value: rows.length },
-    { label: "extensions", value: extensions },
-    { label: "updated this month", value: loaded ? rows.filter((r) => r.date && daysSince(r.date) <= 31).length : "–" },
-    { label: "open source", value: rows.filter((r) => r.open).length },
+    { label: "浏览器", value: rows.length },
+    { label: "扩展", value: extensions },
+    { label: "近 31 天有更新", value: loaded ? rows.filter((r) => r.date && daysSince(r.date) <= 31).length : "–" },
+    { label: "开源", value: rows.filter((r) => r.open).length },
   ]
 
   return (
@@ -173,26 +175,25 @@ function Hero({ rows, loaded, extensions }: { rows: Browser[]; loaded: boolean; 
         <span className="size-2 rounded-full bg-brand animate-pulse-ring" />
         {left > 0 ? (
           <span>
-            Arc stops working in{" "}
+            距 Arc 停止运行还有{" "}
             <b className="font-medium text-foreground tabular-nums">
-              {left} {left === 1 ? "day" : "days"}
+              {left} 天
             </b>{" "}
-            · Dec 22, 2026
+            · 2026 年 12 月 22 日
           </span>
         ) : (
           <span>
-            Arc stopped working on <b className="font-medium text-foreground">Dec 22, 2026</b>
+            Arc 已于 <b className="font-medium text-foreground">2026 年 12 月 22 日</b> 停止运行
           </span>
         )}
       </p>
       <h1 className="text-[clamp(40px,7vw,68px)] leading-[1.02] font-semibold tracking-[-0.04em]">
-        Life after <span className="text-gradient">Arc</span>.
+        告别 <span className="text-gradient">Arc</span> 之后
       </h1>
       <p className="mt-[18px] max-w-[56ch] text-lg text-pretty text-muted-foreground">
-        The Browser Company is sunsetting our beloved Arc.
+        The Browser Company 即将停用 Arc。
         <br />
-        Here is a curated, community-maintained list of browsers with vertical tabs, spaces, and command bars, so you
-        can pick where to go next.
+        这份社区清单收录了延续垂直标签页、空间和命令栏等设计的浏览器，帮你找到下一款。
       </p>
 
       <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-9 sm:gap-y-2">
@@ -217,7 +218,7 @@ function Timeline() {
   const from = Math.max(last, 0)
   const frac = last < 0 ? 0 : (NOW - times[from]) / (times[from + 1] - times[from])
   const nowPct = ((from + frac) / times.length) * 100
-  const today = new Date(NOW).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+  const today = new Date(NOW).toLocaleDateString("zh-CN", { month: "long", day: "numeric" })
 
   // The "you are here" dot. Desktop: floats over the horizontal line at nowPct.
   // Phones: sits inside the last reached milestone, frac of the way down to the next
@@ -226,14 +227,14 @@ function Timeline() {
     <span
       tabIndex={0}
       role="img"
-      aria-label={`You are here, ${today}`}
+      aria-label={`今天，${today}`}
       className="group absolute -left-[7px] size-[13px] cursor-default rounded-full outline-none before:absolute before:-inset-2.5 before:content-[''] focus-visible:ring-2 focus-visible:ring-ring md:left-0 md:-translate-x-1/2 md:-translate-y-1/2"
       // Kept 10px (centre to centre) from either milestone dot so it never hides one.
       style={{ top: `clamp(13px, calc(3px + ${frac * 100}%), calc(100% - 7px))` }}
     >
       <span className="block size-full rounded-full border-2 border-background bg-warn [--pulse-color:var(--warn)] animate-pulse-ring" />
       <span className="pointer-events-none absolute top-1/2 left-full z-10 ml-3 -translate-y-1/2 rounded-md bg-foreground px-2 py-0.5 text-[11px] leading-5 font-medium whitespace-nowrap text-background opacity-0 transition-opacity group-hover:opacity-100 group-focus:opacity-100 md:top-auto md:bottom-full md:left-1/2 md:mb-2.5 md:ml-0 md:-translate-x-1/2 md:translate-y-0">
-        You are here · {today}
+        今天 · {today}
         <span className="absolute top-1/2 right-full size-1.5 translate-x-1/2 -translate-y-1/2 rotate-45 bg-foreground md:top-full md:right-auto md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2" />
       </span>
     </span>
@@ -297,7 +298,7 @@ function Lists({ browsers, extensions, loaded }: { browsers: Browser[]; extensio
 
   return (
     <section className="pt-6 pb-10">
-      <div role="tablist" aria-label="Lists" className="mb-4 flex gap-6 border-b">
+      <div role="tablist" aria-label="清单分类" className="mb-4 flex gap-6 border-b">
         {LISTS.map((t) => {
           const on = kind === t.value
           return (
@@ -346,7 +347,7 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
         (engine === "all" || r.families.includes(engine as Family)) &&
         (platform === "all" || r.platforms.includes(platform as OS)) &&
         (!openOnly || r.open) &&
-        (!needle || `${r.name} ${r.engine} ${r.license} ${r.platforms.join(" ")}`.toLowerCase().includes(needle)),
+        (!needle || `${r.name} ${r.engine} ${engineLabel(r.engine)} ${r.license} ${licenseLabel(r.license)} ${r.platforms.join(" ")}`.toLowerCase().includes(needle)),
     )
     return sortRows(matching, (r) => r[sort.key], sort.dir)
   }, [rows, q, engine, platform, openOnly, sort])
@@ -358,12 +359,11 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
   return (
     <>
       <p className="mb-5 max-w-[78ch] text-sm text-muted-foreground">
-        Created is when the repo was made, so sort by it to spot newcomers. Updated is the latest GitHub
-        push; “no data” means there is no public repo. Contributors are GitHub accounts with commits, bots
-        excluded. Platforms show where a browser has a public build.
+        按创建时间排序可以找到新项目；最近更新指 GitHub 仓库上次推送的时间。「暂无数据」表示没有可用的公开仓库数据。
+        贡献者只统计有提交的 GitHub 账号，不含机器人。平台列显示浏览器支持或已公布支持的系统。
       </p>
 
-      <div className="mb-4 flex flex-col gap-2.5" role="group" aria-label="Filters">
+      <div className="mb-4 flex flex-col gap-2.5" role="group" aria-label="筛选">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-0 flex-[1_1_220px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -371,8 +371,8 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search browsers"
-              aria-label="Search browsers, engines, platforms"
+              placeholder="搜索浏览器"
+              aria-label="搜索浏览器、内核或平台"
               className="bg-card pl-9 placeholder:text-muted-foreground"
             />
           </div>
@@ -383,26 +383,26 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
             onPressedChange={setOpenOnly}
             className="bg-card px-3 text-label data-[state=on]:text-foreground"
           >
-            Open source
+            仅看开源
           </Toggle>
         </div>
 
         <FilterGroup
-          label="Engine"
+          label="内核"
           value={engine}
           onChange={setEngine}
           options={[
-            { value: "all", label: "All", count: rows.length },
-            ...ENGINES.filter((f) => engineCount(f) > 0).map((f) => ({ value: f, label: f, count: engineCount(f) })),
+            { value: "all", label: "全部", count: rows.length },
+            ...ENGINES.filter((f) => engineCount(f) > 0).map((f) => ({ value: f, label: familyLabel(f), count: engineCount(f) })),
           ]}
         />
 
         <FilterGroup
-          label="Platform"
+          label="平台"
           value={platform}
           onChange={setPlatform}
           options={[
-            { value: "all", label: "All", count: rows.length },
+            { value: "all", label: "全部", count: rows.length },
             ...OSES.filter((os) => platformCount(os) > 0).map((os) => ({
               value: os,
               label: os,
@@ -418,7 +418,7 @@ function BrowserList({ rows, loaded }: { rows: Browser[]; loaded: boolean }) {
         {shown.map((r) => (
           <Row key={r.name} r={r} loaded={loaded} />
         ))}
-        {!shown.length && <div className="px-2 py-10 text-center text-muted-foreground">No browsers match these filters.</div>}
+        {!shown.length && <div className="px-2 py-10 text-center text-muted-foreground">没有符合条件的浏览器。</div>}
       </div>
     </>
   )
@@ -491,10 +491,10 @@ function Row({ r, loaded }: { r: Browser; loaded: boolean }) {
 
       {/* Phones: engine, license, stars and contributors share one line under the platforms. */}
       <div className="col-span-full row-start-3 flex flex-wrap gap-x-3 gap-y-0.5 md:contents">
-        <div className="text-sm text-muted-foreground md:col-start-2 md:row-span-2 md:row-start-1">{r.engine}</div>
+        <div className="text-sm text-muted-foreground md:col-start-2 md:row-span-2 md:row-start-1">{engineLabel(r.engine)}</div>
 
         <div className="font-mono text-[13px] text-muted-foreground md:col-start-3 md:row-span-2 md:row-start-1">
-          {r.license}
+          {licenseLabel(r.license)}
         </div>
 
         <div
@@ -502,7 +502,7 @@ function Row({ r, loaded }: { r: Browser; loaded: boolean }) {
             "font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums md:col-start-4 md:row-span-2 md:row-start-1",
             r.stars == null && "hidden md:block",
           )}
-          title={r.stars != null ? `${r.stars.toLocaleString()} GitHub stars` : undefined}
+          title={r.stars != null ? `${r.stars.toLocaleString("zh-CN")} 个 GitHub 星标` : undefined}
         >
           {r.stars == null ? (
             "–"
@@ -518,7 +518,7 @@ function Row({ r, loaded }: { r: Browser; loaded: boolean }) {
             "inline-flex items-center gap-1 font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums md:col-start-5 md:row-span-2 md:row-start-1",
             r.contributors == null && "hidden md:inline-flex",
           )}
-          title={r.contributors != null ? `${r.contributors.toLocaleString()} contributors` : undefined}
+          title={r.contributors != null ? `${r.contributors.toLocaleString("zh-CN")} 位贡献者` : undefined}
         >
           {r.contributors == null ? (
             "–"
@@ -538,14 +538,14 @@ function Row({ r, loaded }: { r: Browser; loaded: boolean }) {
           title={r.created || undefined}
         >
           {checking ? (
-            <span className="text-muted-foreground">Checking…</span>
+            <span className="text-muted-foreground">查询中…</span>
           ) : r.created ? (
             <>
-              <span className="md:hidden">Created </span>
+              <span className="md:hidden">创建于 </span>
               {ago(r.created)}
             </>
           ) : (
-            <span className="text-faint">no data</span>
+            <span className="text-faint">暂无数据</span>
           )}
         </div>
       </div>
@@ -555,17 +555,17 @@ function Row({ r, loaded }: { r: Browser; loaded: boolean }) {
         title={r.date || undefined}
       >
         {checking ? (
-          <span className="text-muted-foreground">Checking…</span>
+          <span className="text-muted-foreground">查询中…</span>
         ) : r.date ? (
           ago(r.date)
         ) : (
-          <span className="text-faint">no data</span>
+          <span className="text-faint">暂无数据</span>
         )}
       </div>
 
       <div className="col-span-full row-start-4 mt-1 flex gap-1.5 md:col-span-1 md:col-start-8 md:row-span-2 md:row-start-1 md:mt-0 md:justify-end">
-        {r.site && <LinkButton href={r.site}>Website ↗</LinkButton>}
-        {r.repo && <LinkButton href={r.repo}>{/github\.com/.test(r.repo) ? "GitHub ↗" : "Code ↗"}</LinkButton>}
+        {r.site && <LinkButton href={r.site}>官网 ↗</LinkButton>}
+        {r.repo && <LinkButton href={r.repo}>{/github\.com/.test(r.repo) ? "GitHub ↗" : "源码 ↗"}</LinkButton>}
       </div>
     </div>
   )
@@ -600,13 +600,13 @@ function SortHeader<K extends string>({
   return (
     <div
       role="group"
-      aria-label="Sort by column"
+      aria-label="按列排序"
       className={cn(
         row,
         "scrollbar-none sticky top-0 z-10 flex gap-[18px] overflow-x-auto border-b bg-background/88 py-0 backdrop-blur-md md:grid md:items-center md:py-0",
       )}
     >
-      <span className="self-center text-xs text-faint md:hidden">Sort</span>
+      <span className="self-center text-xs text-faint md:hidden">排序</span>
       {columns.map((c) => {
         const on = sort.key === c.key
         return (
@@ -614,7 +614,7 @@ function SortHeader<K extends string>({
             key={c.key}
             type="button"
             onClick={() => onSort(on ? { key: c.key, dir: sort.dir === "asc" ? "desc" : "asc" } : { key: c.key, dir: c.first })}
-            aria-label={`Sort by ${c.label}${on ? `, sorted ${sort.dir === "asc" ? "ascending" : "descending"}` : ""}`}
+            aria-label={`按${c.label}排序${on ? `，当前${sort.dir === "asc" ? "升序" : "降序"}` : ""}`}
             className={cn(
               "inline-flex flex-none cursor-pointer items-center gap-1 rounded py-3 whitespace-nowrap text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
               on && "text-foreground",
@@ -644,7 +644,7 @@ function ExtensionList({ rows, loaded }: { rows: Extension[]; loaded: boolean })
       (r) =>
         (browser === "all" || r.browsers.includes(browser as ExtensionBrowser)) &&
         (!openOnly || r.open) &&
-        (!needle || `${r.name} ${r.license} ${r.browsers.join(" ")}`.toLowerCase().includes(needle)),
+        (!needle || `${r.name} ${r.license} ${licenseLabel(r.license)} ${r.browsers.join(" ")}`.toLowerCase().includes(needle)),
     )
     return sortRows(matching, (r) => (sort.key === "browser" ? r.browsers.join(", ") : r[sort.key]), sort.dir)
   }, [rows, q, browser, openOnly, sort])
@@ -654,11 +654,11 @@ function ExtensionList({ rows, loaded }: { rows: Extension[]; loaded: boolean })
   return (
     <>
       <p className="mb-5 max-w-[78ch] text-sm text-muted-foreground">
-        Not ready to switch browsers? These extensions bring Arc habits to the browser you already use. Browser lists
-        where an extension can be installed. Created, Updated and Contributors work as in the browser list.
+        还没打算换浏览器？这些扩展能把 Arc 的一些用法带到你现有的浏览器。「浏览器」列标出可安装的平台，
+        创建时间、最近更新和贡献者的含义与浏览器清单相同。
       </p>
 
-      <div className="mb-4 flex flex-col gap-2.5" role="group" aria-label="Filters">
+      <div className="mb-4 flex flex-col gap-2.5" role="group" aria-label="筛选">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative min-w-0 flex-[1_1_220px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -666,8 +666,8 @@ function ExtensionList({ rows, loaded }: { rows: Extension[]; loaded: boolean })
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search extensions"
-              aria-label="Search extensions and browsers"
+              placeholder="搜索扩展"
+              aria-label="搜索扩展或支持的浏览器"
               className="bg-card pl-9 placeholder:text-muted-foreground"
             />
           </div>
@@ -678,16 +678,16 @@ function ExtensionList({ rows, loaded }: { rows: Extension[]; loaded: boolean })
             onPressedChange={setOpenOnly}
             className="bg-card px-3 text-label data-[state=on]:text-foreground"
           >
-            Open source
+            仅看开源
           </Toggle>
         </div>
 
         <FilterGroup
-          label="Browser"
+          label="浏览器"
           value={browser}
           onChange={setBrowser}
           options={[
-            { value: "all", label: "All", count: rows.length },
+            { value: "all", label: "全部", count: rows.length },
             ...EXTENSION_BROWSERS.filter((b) => browserCount(b) > 0).map((b) => ({
               value: b,
               label: b,
@@ -706,14 +706,13 @@ function ExtensionList({ rows, loaded }: { rows: Extension[]; loaded: boolean })
         {!shown.length && (
           <div className="px-2 py-10 text-center text-muted-foreground">
             {rows.length ? (
-              "No extensions match these filters."
+              "没有符合条件的扩展。"
             ) : (
               <>
-                No extensions listed yet.{" "}
-                <a className="text-foreground underline underline-offset-2" href={`${REPO_URL}/blob/main/CONTRIBUTING.md#add-an-extension`}>
-                  Add one
+                暂未收录扩展。{" "}
+                <a className="text-foreground underline underline-offset-2" href={`${UPSTREAM}/blob/main/CONTRIBUTING.md#add-an-extension`}>
+                  向上游推荐扩展
                 </a>
-                .
               </>
             )}
           </div>
@@ -735,14 +734,14 @@ function ExtensionRow({ r, loaded }: { r: Extension; loaded: boolean }) {
           {r.browsers.length ? r.browsers.join(", ") : <span className="text-faint">—</span>}
         </div>
 
-        <div className="font-mono text-[13px] text-muted-foreground md:col-start-3 md:row-start-1">{r.license}</div>
+        <div className="font-mono text-[13px] text-muted-foreground md:col-start-3 md:row-start-1">{licenseLabel(r.license)}</div>
 
         <div
           className={cn(
             "font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums md:col-start-4 md:row-start-1",
             r.stars == null && "hidden md:block",
           )}
-          title={r.stars != null ? `${r.stars.toLocaleString()} GitHub stars` : undefined}
+          title={r.stars != null ? `${r.stars.toLocaleString("zh-CN")} 个 GitHub 星标` : undefined}
         >
           {r.stars == null ? (
             "–"
@@ -758,7 +757,7 @@ function ExtensionRow({ r, loaded }: { r: Extension; loaded: boolean }) {
             "inline-flex items-center gap-1 font-mono text-[13px] whitespace-nowrap text-muted-foreground tabular-nums md:col-start-5 md:row-start-1",
             r.contributors == null && "hidden md:inline-flex",
           )}
-          title={r.contributors != null ? `${r.contributors.toLocaleString()} contributors` : undefined}
+          title={r.contributors != null ? `${r.contributors.toLocaleString("zh-CN")} 位贡献者` : undefined}
         >
           {r.contributors == null ? (
             "–"
@@ -778,14 +777,14 @@ function ExtensionRow({ r, loaded }: { r: Extension; loaded: boolean }) {
           title={r.created || undefined}
         >
           {checking ? (
-            <span className="text-muted-foreground">Checking…</span>
+            <span className="text-muted-foreground">查询中…</span>
           ) : r.created ? (
             <>
-              <span className="md:hidden">Created </span>
+              <span className="md:hidden">创建于 </span>
               {ago(r.created)}
             </>
           ) : (
-            <span className="text-faint">no data</span>
+            <span className="text-faint">暂无数据</span>
           )}
         </div>
       </div>
@@ -795,17 +794,17 @@ function ExtensionRow({ r, loaded }: { r: Extension; loaded: boolean }) {
         title={r.date || undefined}
       >
         {checking ? (
-          <span className="text-muted-foreground">Checking…</span>
+          <span className="text-muted-foreground">查询中…</span>
         ) : r.date ? (
           ago(r.date)
         ) : (
-          <span className="text-faint">no data</span>
+          <span className="text-faint">暂无数据</span>
         )}
       </div>
 
       <div className="col-span-full row-start-3 mt-1 flex gap-1.5 empty:hidden md:col-span-1 md:col-start-8 md:row-start-1 md:mt-0 md:justify-end">
-        {r.site && <LinkButton href={r.site}>Website ↗</LinkButton>}
-        {r.repo && <LinkButton href={r.repo}>{/github\.com/.test(r.repo) ? "GitHub ↗" : "Code ↗"}</LinkButton>}
+        {r.site && <LinkButton href={r.site}>官网 ↗</LinkButton>}
+        {r.repo && <LinkButton href={r.repo}>{/github\.com/.test(r.repo) ? "GitHub ↗" : "源码 ↗"}</LinkButton>}
       </div>
     </div>
   )
