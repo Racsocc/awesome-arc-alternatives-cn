@@ -480,7 +480,7 @@ function Row({ r, loaded }: { r: Browser; loaded: boolean }) {
           <ul className="flex flex-wrap gap-x-1.5">
             {r.platforms.map((os) => (
               <li key={os} className="whitespace-nowrap not-last:after:ml-1.5 not-last:after:content-['·']">
-                {os}
+                {os === "macOS" && r.appleSiliconOnly ? "macOS（Apple 芯片）" : os}
               </li>
             ))}
           </ul>

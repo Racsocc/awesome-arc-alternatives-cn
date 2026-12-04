@@ -21,6 +21,7 @@ export interface Browser extends RepoStats {
   engine: string
   families: Family[] // a mixed-engine browser is listed under Mixed and each of its engines
   platforms: OS[] // one browser can run on several operating systems
+  appleSiliconOnly: boolean
   license: string
 }
 
@@ -57,8 +58,9 @@ function familiesOf(engine: string): Family[] {
 function listOf<T extends string>(cell: string, known: T[], row: string, what: string): T[] {
   const found = new Set<T>()
   for (const part of cell.split(",").map((p) => p.trim()).filter((p) => p && p !== "—")) {
-    if (known.includes(part as T)) found.add(part as T)
-    else console.warn(`${row}: unknown ${what} "${part}" in README`)
+    const platform = part === "macOS (Apple silicon)" ? "macOS" : part
+    if (known.includes(platform as T)) found.add(platform as T)
+    else console.warn(`${row}: unknown ${what} "${part}" in catalog`)
   }
   return known.filter((k) => found.has(k))
 }
@@ -100,6 +102,7 @@ export function parseBrowsers(md: string): Browser[] {
       engine,
       families: familiesOf(engine),
       platforms: listOf(platforms, OSES, name, "platform"),
+      appleSiliconOnly: platforms.split(",").some((part) => part.trim() === "macOS (Apple silicon)"),
       license: license || "Unknown",
       site: parseLink(site).url,
       ...repoStats(repo),
