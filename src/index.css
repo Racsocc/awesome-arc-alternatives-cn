@@ -109,6 +109,8 @@
   }
   html {
     color-scheme: light;
+    /* Keep room for the scrollbar even when the page is short, so it doesn't shift sideways. */
+    scrollbar-gutter: stable;
   }
   html.dark {
     color-scheme: dark;

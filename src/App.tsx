@@ -319,7 +319,9 @@ function Lists({ browsers, extensions, loaded }: { browsers: Browser[]; extensio
           )
         })}
       </div>
-      <div role="tabpanel" id={`panel-${kind}`} aria-labelledby={`tab-${kind}`}>
+      {/* At least a screen tall, so switching to the shorter list doesn't shrink the page
+          and make the browser scroll (the tabs would jump). */}
+      <div role="tabpanel" id={`panel-${kind}`} aria-labelledby={`tab-${kind}`} className="min-h-svh">
         {kind === "browsers" ? (
           <BrowserList rows={browsers} loaded={loaded} />
         ) : (
