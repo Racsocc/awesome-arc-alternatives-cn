@@ -47,6 +47,7 @@
 | Meridian | Chromium (分支) | Windows, macOS | MIT | [meridianbrowser.app](https://meridianbrowser.app) | [Undermove/meridian-browser](https://github.com/Undermove/meridian-browser) |
 | Mise | Chromium (Electron) | Windows, macOS, Linux | GPL-3.0 | [rakosn1cek.github.io/Mise-browser](https://rakosn1cek.github.io/Mise-browser) | [Rakosn1cek/Mise-browser](https://github.com/Rakosn1cek/Mise-browser) |
 | Nook | WebKit | macOS | GPL-3.0 | [browsewithnook.com](https://browsewithnook.com/) | [nook-browser/Nook](https://github.com/nook-browser/Nook) |
+| Ode | Chromium + WebKit | macOS | MPL-2.0 | [odebrowser.com](https://odebrowser.com/) | [swissyai/odebrowser](https://github.com/swissyai/odebrowser) |
 | OpenArch | Chromium (分支) + WebKit | macOS, iOS | MIT | [openarch.app](https://openarch.app/) | [dpfaffenbauer/OpenArch](https://github.com/dpfaffenbauer/OpenArch) |
 | Ora | WebKit | macOS | GPL-3.0 | — | [the-ora/browser](https://github.com/the-ora/browser) |
 | Orion | WebKit | macOS, iOS | 闭源 | [orionbrowser.com](https://orionbrowser.com/) | — |
