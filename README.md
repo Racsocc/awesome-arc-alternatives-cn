@@ -28,7 +28,7 @@
 | Arx | Chromium (分支) | macOS | GPL-3.0 | [arxbrowser.net](https://arxbrowser.net/) | [capturecontext/arx-browser](https://github.com/capturecontext/arx-browser) |
 | Aside | Chromium (分支) | Windows, macOS | 闭源 | [aside.com](https://aside.com/) | — |
 | Bay | Chromium (分支) | macOS, Linux | Apache-2.0 | [baybrowser.in](https://baybrowser.in/) | [krishkalaria12/bay](https://github.com/krishkalaria12/bay) |
-| Blanc | Chromium (Electron) | Windows, macOS, Linux, iOS | MIT | [blanc.day](https://blanc.day/) | [bnfy/blanc](https://github.com/bnfy/blanc) |
+| Blanc | Chromium (Electron) | Windows, macOS, Linux, iOS, Android | MIT | [blanc.day](https://blanc.day/) | [bnfy/blanc](https://github.com/bnfy/blanc) |
 | camber | Chromium (Electron) | Windows, macOS, Linux | GPL-3.0 | [yuvrajangadsingh.com/camber](https://www.yuvrajangadsingh.com/camber) | [yuvrajangadsingh/camber](https://github.com/yuvrajangadsingh/camber) |
 | Click | WebKit | macOS | 未知 | [clickbrowser.app](https://clickbrowser.app/) | — |
 | Compass | Chromium (分支) | Windows, macOS, Linux, iOS, Android | BSD-3-Clause | [compassbrowser.org](https://compassbrowser.org/) | [Compass-Browser/Compass](https://github.com/Compass-Browser/Compass) |
@@ -88,7 +88,8 @@
 <!-- extensions:start -->
 | 扩展 | 浏览器 | 许可证 | 官网 | GitHub |
 | --- | --- | --- | --- | --- |
-| arc-next | Chrome | MIT | [talkwithkeyboard.github.io/arc-next](https://talkwithkeyboard.github.io/arc-next/) | [TalkWIthKeyboard/arc-next](https://github.com/TalkWIthKeyboard/arc-next) |
+| arc-next | Chrome | MIT | [arcnext.cc](https://arcnext.cc/) | [TalkWIthKeyboard/arc-next](https://github.com/TalkWIthKeyboard/arc-next) |
+| Stackboard | Chrome, Edge | MIT | [getstackboard.com](https://getstackboard.com/) | [swole/stackboard](https://github.com/swole/stackboard) |
 <!-- extensions:end -->
 
 ## 来源与维护
