@@ -29,13 +29,15 @@
 | Aside | Chromium (分支) | Windows, macOS | 闭源 | [aside.com](https://aside.com/) | — |
 | Bay | Chromium (分支) | macOS, Linux | Apache-2.0 | [baybrowser.in](https://baybrowser.in/) | [krishkalaria12/bay](https://github.com/krishkalaria12/bay) |
 | Blanc | Chromium (Electron) | Windows, macOS, Linux, iOS, Android | MIT | [blanc.day](https://blanc.day/) | [bnfy/blanc](https://github.com/bnfy/blanc) |
+| Cam | WebKit | macOS | MPL-2.0 | [cam-browser.github.io](https://cam-browser.github.io) | [cam-browser/cam-browser](https://github.com/cam-browser/cam-browser) |
 | camber | Chromium (Electron) | Windows, macOS, Linux | GPL-3.0 | [yuvrajangadsingh.com/camber](https://www.yuvrajangadsingh.com/camber) | [yuvrajangadsingh/camber](https://github.com/yuvrajangadsingh/camber) |
 | Click | WebKit | macOS | 未知 | [clickbrowser.app](https://clickbrowser.app/) | — |
 | Compass | Chromium (分支) | Windows, macOS, Linux, iOS, Android | BSD-3-Clause | [compassbrowser.org](https://compassbrowser.org/) | [Compass-Browser/Compass](https://github.com/Compass-Browser/Compass) |
-| Cra | Chromium (CEF) | macOS, iOS | MIT | [crabrowser.app](https://crabrowser.app/) | [VictorKildahl/cra](https://github.com/VictorKildahl/cra) |
+| Cra | Chromium | macOS, iOS | MIT | [crabrowser.app](https://crabrowser.app/) | [VictorKildahl/cra](https://github.com/VictorKildahl/cra) |
 | Crest | Chromium + WebKit | macOS, iOS | MPL-2.0 | [crestbrowser.com](https://crestbrowser.com/) | [crest-browser/Crest](https://github.com/crest-browser/Crest) |
 | Darni | Chromium (分支) | macOS | Apache-2.0 | [darni.imara.ae](https://darni.imara.ae/) | [judioo/darni](https://github.com/judioo/darni) |
 | Dia | Chromium | Windows, macOS | 闭源 | [diabrowser.com](https://www.diabrowser.com/) | — |
+| Drift | — | Windows, macOS | 未知 | [driftbrowser.github.io](https://driftbrowser.github.io/) | [haaardikkk/drift-macos](https://github.com/haaardikkk/drift-macos) |
 | Firn | WebKit | macOS | 未知 | [firnbrowser.com](https://firnbrowser.com/) | — |
 | Flecha | Chromium (分支) | macOS | MIT | [flecha.dev](https://flecha.dev/) | [lucianodiisouza/flecha-browser](https://github.com/lucianodiisouza/flecha-browser) |
 | Flux | Chromium (分支) | macOS | MPL-2.0 | [flux-browser.com](https://flux-browser.com/) | [steeven-th/flux](https://github.com/steeven-th/flux) |
@@ -46,6 +48,7 @@
 | Magnetite | Chromium (CEF) | Windows, macOS, Linux, iOS | EUPL-1.2 | [magnetitebrowser.org](https://magnetitebrowser.org/) | [magnetite-browser/magnetite](https://github.com/magnetite-browser/magnetite) |
 | Meridian | Chromium (分支) | Windows, macOS | MIT | [meridianbrowser.app](https://meridianbrowser.app) | [Undermove/meridian-browser](https://github.com/Undermove/meridian-browser) |
 | Mise | Chromium (Electron) | Windows, macOS, Linux | GPL-3.0 | [rakosn1cek.github.io/Mise-browser](https://rakosn1cek.github.io/Mise-browser) | [Rakosn1cek/Mise-browser](https://github.com/Rakosn1cek/Mise-browser) |
+| Muna | WebKit | macOS | 闭源 | [muna.byfluid.studio](https://muna.byfluid.studio/) | — |
 | Nook | WebKit | macOS | GPL-3.0 | [browsewithnook.com](https://browsewithnook.com/) | [nook-browser/Nook](https://github.com/nook-browser/Nook) |
 | Ode | Chromium + WebKit | macOS | MPL-2.0 | [odebrowser.com](https://odebrowser.com/) | [swissyai/odebrowser](https://github.com/swissyai/odebrowser) |
 | OpenArch | Chromium (分支) + WebKit | macOS, iOS | MIT | [openarch.app](https://openarch.app/) | [dpfaffenbauer/OpenArch](https://github.com/dpfaffenbauer/OpenArch) |
