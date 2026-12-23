@@ -38,6 +38,7 @@
 | Darni | Chromium (分支) | macOS | Apache-2.0 | [darni.imara.ae](https://darni.imara.ae/) | [judioo/darni](https://github.com/judioo/darni) |
 | Dia | Chromium | Windows, macOS | 闭源 | [diabrowser.com](https://www.diabrowser.com/) | — |
 | Drift | — | Windows, macOS | 未知 | [driftbrowser.github.io](https://driftbrowser.github.io/) | [haaardikkk/drift-macos](https://github.com/haaardikkk/drift-macos) |
+| Elaris | Ladybird | macOS, Linux | GPL-3.0-only | [elarisbrowser.com](https://www.elarisbrowser.com/) | [obliqueco/elaris](https://github.com/obliqueco/elaris) |
 | Firn | WebKit | macOS | 未知 | [firnbrowser.com](https://firnbrowser.com/) | — |
 | Flecha | Chromium (分支) | macOS | MIT | [flecha.dev](https://flecha.dev/) | [lucianodiisouza/flecha-browser](https://github.com/lucianodiisouza/flecha-browser) |
 | Flux | Chromium (分支) | macOS | MPL-2.0 | [flux-browser.com](https://flux-browser.com/) | [steeven-th/flux](https://github.com/steeven-th/flux) |
@@ -61,6 +62,7 @@
 | Quo | WebKit | macOS, iOS | MIT | [quobrowser.com](https://quobrowser.com/) | [razegrowth/Quo](https://github.com/razegrowth/Quo) |
 | Refactor | Chromium (分支) | macOS, Linux | 闭源 | [refactorbrowser.com](https://refactorbrowser.com/) | — |
 | Refrax | WebKit + Chromium | macOS | GPL-3.0 | [kagerou.glass/refrax](https://kagerou.glass/refrax/) | [kageroumado/refrax-browser](https://github.com/kageroumado/refrax-browser) |
+| Reun | Chromium (Electron) | macOS | 闭源 | [reun.dev](https://reun.dev/) | — |
 | Sailfish | Chromium (分支) | macOS, iOS | Apache-2.0 | [sail.fish](https://www.sail.fish/) | [SailfishBrowser/macOS](https://github.com/SailfishBrowser/macOS) |
 | Search | WebKit | macOS, iOS | MIT | [searchbrowser.app](https://searchbrowser.app/) | [driceroland/Search](https://github.com/driceroland/Search) |
 | SigmaOS | WebKit | macOS | 闭源 | [sigmaos.com](https://sigmaos.com/) | — |
@@ -92,6 +94,7 @@
 | 扩展 | 浏览器 | 许可证 | 官网 | GitHub |
 | --- | --- | --- | --- | --- |
 | arc-next | Chrome | MIT | [arcnext.cc](https://arcnext.cc/) | [TalkWIthKeyboard/arc-next](https://github.com/TalkWIthKeyboard/arc-next) |
+| Browsevo | Chrome | 闭源 | [browsevo.com](https://browsevo.com) | — |
 | Stackboard | Chrome, Edge | MIT | [getstackboard.com](https://getstackboard.com/) | [swole/stackboard](https://github.com/swole/stackboard) |
 <!-- extensions:end -->
 
