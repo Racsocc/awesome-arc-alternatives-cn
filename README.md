@@ -45,6 +45,7 @@
 | Halo | Chromium (分支) | macOS | 闭源 | [halo.oxyism.com](https://halo.oxyism.com/) | — |
 | Helium | Chromium (分支) | Windows, macOS, Linux | GPL-3.0 | [helium.computer](https://helium.computer/) | [imputnet/helium](https://github.com/imputnet/helium) |
 | Hilal Browser | Firefox ESR (Gecko) | Windows, macOS (Apple silicon), Linux, Android | MPL-2.0 | [hilal-browser.vercel.app](https://hilal-browser.vercel.app/) | [VastSea0/hilal-browser](https://github.com/VastSea0/hilal-browser) |
+| Keystone | Chromium (CEF) | macOS | MPL-2.0 | — | [insacc/keystone](https://github.com/insacc/keystone) |
 | Lilo | WebKit | macOS | MIT | [getlilo.app](https://getlilo.app/) | [Alexays/Lilo](https://github.com/Alexays/Lilo) |
 | Magnetite | Chromium (CEF) | Windows, macOS, Linux, iOS | EUPL-1.2 | [magnetitebrowser.org](https://magnetitebrowser.org/) | [magnetite-browser/magnetite](https://github.com/magnetite-browser/magnetite) |
 | Meridian | Chromium (分支) | Windows, macOS | MIT | [meridianbrowser.app](https://meridianbrowser.app) | [Undermove/meridian-browser](https://github.com/Undermove/meridian-browser) |
@@ -52,10 +53,12 @@
 | Muna | WebKit | macOS | 闭源 | [muna.byfluid.studio](https://muna.byfluid.studio/) | — |
 | Nook | WebKit | macOS | GPL-3.0 | [browsewithnook.com](https://browsewithnook.com/) | [nook-browser/Nook](https://github.com/nook-browser/Nook) |
 | Ode | Chromium + WebKit | macOS | MPL-2.0 | [odebrowser.com](https://odebrowser.com/) | [swissyai/odebrowser](https://github.com/swissyai/odebrowser) |
+| Ody | Chromium (分支) | macOS | BSD-3-Clause | [odybrowser.com](https://odybrowser.com/) | [odybrowser/ody](https://github.com/odybrowser/ody) |
 | OpenArch | Chromium (分支) + WebKit | macOS, iOS | MIT | [openarch.app](https://openarch.app/) | [dpfaffenbauer/OpenArch](https://github.com/dpfaffenbauer/OpenArch) |
 | Ora | WebKit | macOS | GPL-3.0 | — | [the-ora/browser](https://github.com/the-ora/browser) |
 | Orion | WebKit | macOS, iOS | 闭源 | [orionbrowser.com](https://orionbrowser.com/) | — |
 | Ortix | WebKit | macOS | 闭源 | [systembionic.com/ortix](https://systembionic.com/ortix) | — |
+| Pane | Chromium (分支) | macOS, Windows | GPL-3.0 | [rounded.works](https://rounded.works/) | [rounded-corners/pane](https://github.com/rounded-corners/pane) |
 | Phi | Chromium (分支) | Windows, macOS | Apache-2.0 | [phibrowser.com](https://phibrowser.com/) | [phibrowser/phibrowser-mac](https://github.com/phibrowser/phibrowser-mac) |
 | Point | WebKit | macOS | 未知 | [baculinivan-web.github.io/point-browser-landing](https://baculinivan-web.github.io/point-browser-landing/) | [baculinivan-web/Point](https://github.com/baculinivan-web/Point) |
 | Polar | Chromium | Windows, macOS | 闭源 | [polarbrowser.com](https://polarbrowser.com/) | — |
@@ -76,7 +79,7 @@
 | Xelium | Chromium (分支) | macOS | GPL-3.0 | — | [minervanet/xelium-macos](https://github.com/minervanet/xelium-macos) |
 | Yab | WebKit + Chromium | macOS, iOS, Android | Apache-2.0 | [yetanotherbrowser.com](https://yetanotherbrowser.com/) | [yetanotherbrowser/yab](https://github.com/yetanotherbrowser/yab) |
 | Yalqen | Chromium (Electron) | macOS, Windows, Linux | MIT | [yalqen.com](https://yalqen.com/) | [YSamed/yalqen](https://github.com/YSamed/yalqen) |
-| YARC | Chromium (Electron) | Windows, macOS, Linux | GPL-3.0 | [yenebeb.nl/yarc](https://yenebeb.nl/yarc) | [yenebeb/yarc](https://github.com/yenebeb/yarc) |
+| YARC | Chromium (Electron) | Windows, macOS, Linux | GPL-3.0 | [yarc.app](https://yarc.app/) | [yenebeb/yarc](https://github.com/yenebeb/yarc) |
 | Zen | Firefox (Gecko) | Windows, macOS, Linux | MPL-2.0 | [zen-browser.app](https://zen-browser.app/) | [zen-browser/desktop](https://github.com/zen-browser/desktop) |
 | Zephium | WebKit (macOS) + Chromium (Windows) | Windows, macOS | MPL-2.0 | [zephium.app](https://zephium.app) | [zephium-browser/Zephium](https://github.com/zephium-browser/Zephium) |
 | Zepper | Chromium (Electron) | macOS, Linux | GPL-3.0 | [mrdsa.dev/zepper](https://mrdsa.dev/zepper) | [imdewan/zepper-browser](https://github.com/imdewan/zepper-browser) |
