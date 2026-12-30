@@ -63,6 +63,7 @@
 | Yab | WebKit + Chromium | macOS, iOS, Android | Apache-2.0 | [yetanotherbrowser.com](https://yetanotherbrowser.com/) | [yetanotherbrowser/yab](https://github.com/yetanotherbrowser/yab) |
 | Yalqen | Chromium (Electron) | macOS, Windows, Linux | MIT | [yalqen.com](https://yalqen.com/) | [YSamed/yalqen](https://github.com/YSamed/yalqen) |
 | YARC | Chromium (Electron) | Windows, macOS, Linux | GPL-3.0 | [yarc.app](https://yarc.app/) | [yenebeb/yarc](https://github.com/yenebeb/yarc) |
+| Yor | Chromium (fork) | Windows, Linux | MIT | [yorbrowser.com](https://yorbrowser.com/) | [yorbrowser/yor](https://github.com/yorbrowser/yor) |
 | Zen | Firefox (Gecko) | Windows, macOS, Linux | MPL-2.0 | [zen-browser.app](https://zen-browser.app/) | [zen-browser/desktop](https://github.com/zen-browser/desktop) |
 | Zephium | WebKit (macOS) + Chromium (Windows) | Windows, macOS | MPL-2.0 | [zephium.app](https://zephium.app) | [zephium-browser/Zephium](https://github.com/zephium-browser/Zephium) |
 | Zepper | Chromium (Electron) | macOS, Linux | GPL-3.0 | [mrdsa.dev/zepper](https://mrdsa.dev/zepper) | [imdewan/zepper-browser](https://github.com/imdewan/zepper-browser) |
@@ -75,5 +76,6 @@
 | --- | --- | --- | --- | --- |
 | arc-next | Chrome | MIT | [arcnext.cc](https://arcnext.cc/) | [TalkWIthKeyboard/arc-next](https://github.com/TalkWIthKeyboard/arc-next) |
 | Browsevo | Chrome | Closed | [browsevo.com](https://browsevo.com) | — |
+| Perch | Chrome | MIT | [chromewebstore.google.com](https://chromewebstore.google.com/detail/gjcbiohhoapmmaigfjnoacbjnbbkbegi) | [buildbyryan/perch](https://github.com/buildbyryan/perch) |
 | Stackboard | Chrome, Edge | MIT | [getstackboard.com](https://getstackboard.com/) | [swole/stackboard](https://github.com/swole/stackboard) |
 <!-- extensions:end -->
